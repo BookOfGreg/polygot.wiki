@@ -133,9 +133,32 @@ if is-at-least 5.1; then
   # return  ### The rest of this file is NOT executed on zsh version >= 5.1 ###
 fi
 
-eval "$(starship init zsh)"
-source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# Helper function to source a file from multiple possible locations
+source_plugin() {
+  local plugin_name=$1
+  shift
+  local paths=("$@")
+
+  for path in "${paths[@]}"; do
+    if [[ -f "$path" ]]; then
+      source "$path"
+      return 0
+    fi
+  done
+  echo "Warning: Could not find plugin $plugin_name in any provided paths."
+  return 1
+}
+
+source_plugin "autosuggestions" \
+  "$(brew --prefix 2>/dev/null)/share/zsh-autosuggestions/zsh-autosuggestions.zsh" \
+  "/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh" \
+  "$HOME/.local/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+
+source_plugin "syntax-highlighting" \
+  "$(brew --prefix 2>/dev/null)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
+  "/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
+  "$HOME/.local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+
 ```
 
 ```toml
