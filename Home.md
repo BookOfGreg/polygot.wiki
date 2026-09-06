@@ -7,6 +7,7 @@ export NEXT_TELEMETRY_DISABLED=1
 export HOMEBREW_NO_AUTO_UPDATE=1
 
 export EDITOR=vi
+export PAGER='less -R -F -X'
 
 # ZSH history tuning
 # Increase ZSH command history limits
@@ -24,6 +25,24 @@ setopt hist_reduce_blanks # Remove extra spaces from commands
 # alias code='open -b com.microsoft.VSCode' # if macos
 
 alias reload="source ~/.zshrc"
+
+# enable color support of ls and also add handy aliases
+if [[ -x /usr/bin/dircolors ]]; then
+  # Load dircolors: use ~/.dircolors if it exists, otherwise use system default
+  if [[ -r ~/.dircolors ]]; then
+    eval "$(dircolors -b ~/.dircolors)"
+  else
+    eval "$(dircolors -b)"
+  fi
+
+  alias ls='ls --color=auto'
+  # alias dir='dir --color=auto'
+  # alias vdir='vdir --color=auto'
+
+  alias grep='grep --color=auto'
+  alias fgrep='fgrep --color=auto'
+  alias egrep='egrep --color=auto'
+fi
 
 # Extra GIT
 alias gs="git status -sbuall"
@@ -134,14 +153,15 @@ if is-at-least 5.1; then
 fi
 
 # Helper function to source a file from multiple possible locations
-source_plugin() {
+function load_first_of {
   local plugin_name=$1
   shift
-  local paths=("$@")
+  local -a dirs=("$@")
+  local d
 
-  for path in "${paths[@]}"; do
-    if [[ -f "$path" ]]; then
-      source "$path"
+  for d in "${dirs[@]}"; do
+    if [[ -f "$d" ]]; then
+      source "$d"
       return 0
     fi
   done
@@ -149,12 +169,12 @@ source_plugin() {
   return 1
 }
 
-source_plugin "autosuggestions" \
+load_first_of "autosuggestions" \
   "$(brew --prefix 2>/dev/null)/share/zsh-autosuggestions/zsh-autosuggestions.zsh" \
   "/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh" \
   "$HOME/.local/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
-source_plugin "syntax-highlighting" \
+load_first_of "syntax-highlighting" \
   "$(brew --prefix 2>/dev/null)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
   "/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
   "$HOME/.local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
